@@ -1,7 +1,7 @@
 {
   "manifest_version": 1,
   "name": "鉴屎评价插件",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "对群友发送的合并转发消息进行多模态分析、打分和评价，支持双重人格模式和高分禁言惩罚",
   "author": {
     "name": "Roo Code"
@@ -10,16 +10,20 @@
   "host_application": {
     "min_version": "0.7.0"
   },
+  "homepage_url": "https://github.com/MaiM-with-u/plugin-repo",
+  "repository_url": "https://github.com/MaiM-with-u/plugin-repo",
   "keywords": [
     "鉴屎",
     "评价",
     "多模态",
-    "禁言"
+    "禁言",
+    "娱乐互动"
   ],
   "categories": [
     "Entertainment & Interaction",
     "Group Management"
   ],
+  "default_locale": "zh-CN",
   "plugin_info": {
     "is_built_in": false,
     "plugin_type": "general",
