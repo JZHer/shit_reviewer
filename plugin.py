@@ -35,7 +35,7 @@ try:
     from review_core import review_content
 except ImportError:
     # 如果 review_core 不存在，提供一个占位符函数
-    def review_content(folder_path: str, mode: int, model_name: str) -> Dict[str, Any]:
+    def review_content(folder_path: str, mode: int, model_name: str, prompt: str = "") -> Dict[str, Any]:
         """占位符函数，当 review_core 不可用时使用"""
         return {"score": 50, "comment": "分析引擎未安装"}
 
@@ -82,10 +82,6 @@ class ShitReviewCommand(BaseCommand):
 
             # 获取原始消息
             raw_message: str = self._get_raw_message()
-
-            # 检查是否被 @机器人
-            if not self._is_bot_mentioned(raw_message):
-                return False, None, False  # 不拦截，继续处理
 
             # 检查是否包含合并转发消息
             forward_id: Optional[str] = extract_forward_id(raw_message)
@@ -143,13 +139,13 @@ class ShitReviewCommand(BaseCommand):
                     model_name='openai'
                 )
 
-            if not result:
+            if not result or not result[0]:
                 await self.send_text("大脑过载，拒绝处理（分析引擎故障）。")
                 return True, "分析失败", True
 
             # 解析结果
-            score: int = result.get("score", 50)
-            comment: str = result.get("comment", "评价生成失败")
+            score: int = result[1]
+            comment: str = result[2]
 
             # 限制分数范围
             score = max(1, min(100, score))
@@ -191,22 +187,6 @@ class ShitReviewCommand(BaseCommand):
             return ""
         except Exception:
             return ""
-
-    def _is_bot_mentioned(self, raw_message: str) -> bool:
-        """
-        检查消息中是否 @ 了机器人
-
-        Args:
-            raw_message: 原始消息
-
-        Returns:
-            是否 @ 了机器人
-        """
-        if "@" not in raw_message:
-            return False
-        if "[CQ:at," in raw_message:
-            return True
-        return "@" in raw_message
 
     async def _process_forward_message(
         self,
@@ -682,7 +662,7 @@ class ShitReviewerPlugin(BasePlugin):
             ),
             "config_version": ConfigField(
                 type=str,
-                default="1.4.0",
+                default="1.5.0",
                 description="配置文件版本"
             ),
         },
@@ -699,6 +679,16 @@ class ShitReviewerPlugin(BasePlugin):
                 default="lover",
                 description="当前模式：lover（嗜屎模式）或 hater（厌恶模式）",
                 choices=["lover", "hater"]
+            ),
+            "lover_prompt": ConfigField(
+                type=str,
+                default="",
+                description="嗜屎模式的自定义提示词（留空使用默认）"
+            ),
+            "hater_prompt": ConfigField(
+                type=str,
+                default="",
+                description="厌恶模式的自定义提示词（留空使用默认）"
             ),
         },
         "punishment": {
