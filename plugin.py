@@ -700,16 +700,6 @@ class ShitReviewerPlugin(BasePlugin):
                 description="当前模式：lover（嗜屎模式）或 hater（厌恶模式）",
                 choices=["lover", "hater"]
             ),
-            "lover_prompt": ConfigField(
-                type=str,
-                default="",
-                description="嗜屎模式的自定义提示词（留空使用默认）"
-            ),
-            "hater_prompt": ConfigField(
-                type=str,
-                default="",
-                description="厌恶模式的自定义提示词（留空使用默认）"
-            ),
         },
         "punishment": {
             "mute_threshold": ConfigField(
@@ -748,7 +738,7 @@ class ShitReviewerPlugin(BasePlugin):
         "llm": {
             "api_url": ConfigField(
                 type=str,
-                default="https://api.openai.com/v1/chat/completions",
+                default="",
                 description="LLM API 地址"
             ),
             "api_key": ConfigField(
@@ -758,7 +748,7 @@ class ShitReviewerPlugin(BasePlugin):
             ),
             "model_name": ConfigField(
                 type=str,
-                default="gpt-4o-mini",
+                default="",
                 description="使用的模型名称"
             ),
             "max_tokens": ConfigField(
