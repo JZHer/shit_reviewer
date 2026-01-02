@@ -55,6 +55,7 @@ class ShitReviewCommand(BaseCommand):
         """初始化命令"""
         super().__init__()
         self.cache_dir: Optional[Path] = None
+        print(f"[ShitReviewCommand] __init__ 被调用")
 
     async def execute(self) -> Tuple[bool, Optional[str], bool]:
         """
@@ -67,6 +68,9 @@ class ShitReviewCommand(BaseCommand):
                 - 第三个bool表示是否需要阻止消息继续处理
         """
         self.cache_dir = None
+        # 添加调试日志
+        print(f"[ShitReviewCommand] execute() 被调用")
+        print(f"[ShitReviewCommand] 原始消息: {self._get_raw_message()}")
         try:
             # 获取配置
             admin_qqs: List[int] = self.get_config("admin.admin_qqs", [])
@@ -179,11 +183,18 @@ class ShitReviewCommand(BaseCommand):
         """
         try:
             if hasattr(self, 'message'):
-                if hasattr(self.message, 'message_segment'):
-                    if hasattr(self.message.message_segment, 'data'):
-                        return str(self.message.message_segment.data)
-                if hasattr(self.message, 'raw_message'):
+                if hasattr(self.message, 'raw_message') and self.message.raw_message:
                     return str(self.message.raw_message)
+                if hasattr(self.message, 'message_segment'):
+                    segment = self.message.message_segment
+                    # 处理 reply 类型的消息段
+                    if hasattr(segment, 'type') and segment.type == 'reply':
+                        # 对于 reply 类型，尝试从 raw_message 获取
+                        if hasattr(self.message, 'raw_message'):
+                            return str(self.message.raw_message)
+                    # 处理其他类型的消息段
+                    if hasattr(segment, 'data'):
+                        return str(segment.data)
             return ""
         except Exception:
             return ""
@@ -657,12 +668,12 @@ class ShitReviewerPlugin(BasePlugin):
         "plugin": {
             "enabled": ConfigField(
                 type=bool,
-                default=False,
+                default=True,
                 description="是否启用插件"
             ),
             "config_version": ConfigField(
                 type=str,
-                default="1.5.0",
+                default="1.5.3",
                 description="配置文件版本"
             ),
         },

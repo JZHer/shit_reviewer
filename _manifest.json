@@ -1,10 +1,10 @@
 {
   "manifest_version": 1,
-  "name": "鉴屎评价插件",
-  "version": "1.5.0",
+  "name": "jzher",
+  "version": "1.5.3",
   "description": "对群友发送的合并转发消息进行多模态分析、打分和评价，支持双重人格模式和高分禁言惩罚，支持自定义 LLM 配置和提示词，智能优化 Token 消耗",
   "author": {
-    "name": ""
+    "name": "jzher"
   },
   "license": "MIT",
   "host_application": {
