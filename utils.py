@@ -229,7 +229,7 @@ def save_texts(texts: List[str], cache_dir: Path) -> List[str]:
     return saved
 
 
-def extract_content_from_messages(messages: List[Dict]) -> Dict[str, List]:
+def extract_content_from_messages(messages: List[Dict]) -> Dict[str, Any]:
     """
     从消息列表中提取内容
 
@@ -237,10 +237,11 @@ def extract_content_from_messages(messages: List[Dict]) -> Dict[str, List]:
         messages: 消息列表
 
     Returns:
-        包含文本、图片URL、视频URL的字典
+        包含文本、图片描述、图片URL、视频URL的字典
     """
-    content: Dict[str, List] = {
+    content: Dict[str, Any] = {
         "texts": [],
+        "image_descriptions": [],
         "image_urls": [],
         "video_urls": []
     }
@@ -267,6 +268,16 @@ def extract_content_from_messages(messages: List[Dict]) -> Dict[str, List]:
                 url: str = seg_data.get("url") or seg_data.get("file", "")
                 if url:
                     content["video_urls"].append(url)
+
+        # 尝试从 additional_config 中获取图片描述
+        if isinstance(msg, dict) and "additional_config" in msg:
+            additional_config: Dict[str, Any] = msg["additional_config"]
+            if isinstance(additional_config, dict):
+                # 检查是否有图片描述
+                if "image_description" in additional_config:
+                    image_desc: str = additional_config["image_description"]
+                    if image_desc and image_desc not in content["image_descriptions"]:
+                        content["image_descriptions"].append(image_desc)
 
     return content
 

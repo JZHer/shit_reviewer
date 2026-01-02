@@ -77,6 +77,8 @@ class ShitReviewCommand(BaseCommand):
             download_timeout: int = self.get_config("download.download_timeout", 30)
             enable_punishment: bool = self.get_config("punishment.enable_punishment", True)
             retry_times: int = self.get_config("download.retry_times", 3)
+            lover_prompt: str = self.get_config("mode.lover_prompt", "")
+            hater_prompt: str = self.get_config("mode.hater_prompt", "")
 
             # 获取原始消息
             raw_message: str = self._get_raw_message()
@@ -113,11 +115,33 @@ class ShitReviewCommand(BaseCommand):
 
             # 调用 review_core 进行分析
             mode: int = 1 if current_mode == "lover" else 2
-            result: Dict[str, Any] = review_content(
-                folder_path=str(cache_dir),
-                mode=mode,
-                model_name='openai'
-            )
+
+            # 检查是否有已识别的图片描述
+            if "image_descriptions" in content and content["image_descriptions"]:
+                # 使用已识别的图片描述，节省 token
+                image_descriptions: str = "\n".join(content["image_descriptions"])
+                texts: str = "\n".join(content["texts"])
+                prompt: str = f"文本内容：\n{texts}\n\n图片描述：\n{image_descriptions}\n\n请根据以上内容进行评价，给出分数（0-100）和评价。"
+
+                # 如果有自定义提示词，追加到 prompt 后面
+                if current_mode == "lover" and lover_prompt:
+                    prompt = f"{prompt}\n\n{lover_prompt}"
+                elif current_mode == "hater" and hater_prompt:
+                    prompt = f"{prompt}\n\n{hater_prompt}"
+
+                result: Dict[str, Any] = review_content(
+                    folder_path="",
+                    mode=mode,
+                    model_name='openai',
+                    prompt=prompt
+                )
+            else:
+                # 下载图片后进行分析
+                result: Dict[str, Any] = review_content(
+                    folder_path=str(cache_dir),
+                    mode=mode,
+                    model_name='openai'
+                )
 
             if not result:
                 await self.send_text("大脑过载，拒绝处理（分析引擎故障）。")
@@ -145,9 +169,10 @@ class ShitReviewCommand(BaseCommand):
             await self.send_text(f"评价过程中发生错误：{str(e)}")
             return True, f"执行异常: {str(e)}", True
         finally:
-            # 清理缓存
+            # 清理缓存，节省空间
             if self.cache_dir:
                 clean_cache_dir(self.cache_dir)
+                self.cache_dir = None
 
     def _get_raw_message(self) -> str:
         """
@@ -212,9 +237,16 @@ class ShitReviewCommand(BaseCommand):
                 return None, None, "这坨屎太深奥了，我拆不开（解析失败）"
 
             # 提取内容
-            content: Dict[str, List] = extract_content_from_messages(messages)
+            content: Dict[str, Any] = extract_content_from_messages(messages)
 
-            # 创建缓存目录
+            # 检查是否有已识别的图片描述
+            has_image_descriptions: bool = len(content.get("image_descriptions", [])) > 0
+
+            # 如果有已识别的图片描述，直接使用，不需要下载
+            if has_image_descriptions:
+                return None, content, None
+
+            # 否则下载媒体文件
             cache_id: str = str(uuid.uuid4())
             cache_dir: Path = Path(temp_dir) / cache_id
             cache_dir.mkdir(parents=True, exist_ok=True)
@@ -636,7 +668,8 @@ class ShitReviewerPlugin(BasePlugin):
         "admin": "管理员权限配置",
         "mode": "双重人格模式配置",
         "punishment": "禁言惩罚配置",
-        "download": "下载配置"
+        "download": "下载配置",
+        "llm": "大语言模型配置"
     }
 
     # === 配置 Schema ===
@@ -649,7 +682,7 @@ class ShitReviewerPlugin(BasePlugin):
             ),
             "config_version": ConfigField(
                 type=str,
-                default="1.0.0",
+                default="1.4.0",
                 description="配置文件版本"
             ),
         },
@@ -666,6 +699,16 @@ class ShitReviewerPlugin(BasePlugin):
                 default="lover",
                 description="当前模式：lover（嗜屎模式）或 hater（厌恶模式）",
                 choices=["lover", "hater"]
+            ),
+            "lover_prompt": ConfigField(
+                type=str,
+                default="",
+                description="嗜屎模式的自定义提示词（留空使用默认）"
+            ),
+            "hater_prompt": ConfigField(
+                type=str,
+                default="",
+                description="厌恶模式的自定义提示词（留空使用默认）"
             ),
         },
         "punishment": {
@@ -700,6 +743,33 @@ class ShitReviewerPlugin(BasePlugin):
                 type=int,
                 default=3,
                 description="下载失败时的重试次数"
+            ),
+        },
+        "llm": {
+            "api_url": ConfigField(
+                type=str,
+                default="https://api.openai.com/v1/chat/completions",
+                description="LLM API 地址"
+            ),
+            "api_key": ConfigField(
+                type=str,
+                default="",
+                description="LLM API 密钥"
+            ),
+            "model_name": ConfigField(
+                type=str,
+                default="gpt-4o-mini",
+                description="使用的模型名称"
+            ),
+            "max_tokens": ConfigField(
+                type=int,
+                default=1000,
+                description="最大生成 token 数"
+            ),
+            "temperature": ConfigField(
+                type=float,
+                default=0.7,
+                description="温度参数，控制随机性（0-2）"
             ),
         }
     }

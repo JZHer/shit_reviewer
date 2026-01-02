@@ -9,8 +9,10 @@
 - 🔇 **高分禁言**：超过阈值自动禁言
 - ⚙️ **热重载配置**：支持配置文件热更新
 - 🛡️ **权限管理**：管理员专用命令
-- 🧹 **自动清理**：分析完成后自动清理临时文件
+- 🧹 **自动清理**：分析完成后自动清理临时文件，节省空间
 - 📝 **代码规范**：严格遵循 MaiBot 开发规范
+- ⚡ **智能优化**：优先使用已识别的图片描述，节省 Token 消耗
+- 🎨 **自定义提示词**：支持为嗜屎模式和厌恶模式配置自定义提示词
 
 ## 文件结构
 
@@ -73,6 +75,28 @@ temp_dir = "/tmp/shit_cache"
 download_timeout = 30
 # 下载失败时的重试次数
 retry_times = 3
+
+# 双重人格模式配置
+[mode]
+# 当前模式：lover（嗜屎模式）或 hater（厌恶模式）
+current_mode = "lover"
+# 嗜屎模式的自定义提示词（留空使用默认）
+lover_prompt = ""
+# 厌恶模式的自定义提示词（留空使用默认）
+hater_prompt = ""
+
+# 大语言模型配置
+[llm]
+# LLM API 地址
+api_url = "https://api.openai.com/v1/chat/completions"
+# LLM API 密钥
+api_key = ""
+# 使用的模型名称
+model_name = "gpt-4o-mini"
+# 最大生成 token 数
+max_tokens = 1000
+# 温度参数，控制随机性（0-2）
+temperature = 0.7
 ```
 
 ### 配置项说明
@@ -83,12 +107,19 @@ retry_times = 3
 | `plugin.config_version` | str | "1.1.0" | 配置文件版本 |
 | `admin.admin_qqs` | list | [] | 管理员QQ列表，只有管理员可以切换模式 |
 | `mode.current_mode` | str | "lover" | 当前模式：lover（嗜屎）或 hater（厌恶） |
+| `mode.lover_prompt` | str | "" | 嗜屎模式的自定义提示词（留空使用默认） |
+| `mode.hater_prompt` | str | "" | 厌恶模式的自定义提示词（留空使用默认） |
 | `punishment.mute_threshold` | int | 90 | 触发禁言的分数阈值（0-100） |
 | `punishment.mute_duration` | int | 300 | 禁言时长（秒） |
 | `punishment.enable_punishment` | bool | true | 是否启用高分禁言惩罚 |
 | `download.temp_dir` | str | "/tmp/shit_cache" | 临时文件目录 |
 | `download.download_timeout` | int | 30 | 下载超时时间（秒） |
 | `download.retry_times` | int | 3 | 下载失败时的重试次数 |
+| `llm.api_url` | str | "https://api.openai.com/v1/chat/completions" | LLM API 地址 |
+| `llm.api_key` | str | "" | LLM API 密钥 |
+| `llm.model_name` | str | "gpt-4o-mini" | 使用的模型名称 |
+| `llm.max_tokens` | int | 1000 | 最大生成 token 数 |
+| `llm.temperature` | float | 0.7 | 温度参数，控制随机性（0-2） |
 
 ## 使用方法
 
@@ -102,10 +133,11 @@ retry_times = 3
 
 机器人会：
 1. 解析合并转发消息
-2. 下载所有图片、视频和文本
-3. 调用 LLM 进行分析
-4. 返回评分和评价
-5. 如果分数超过阈值，自动禁言发送者
+2. 优先使用已识别的图片描述（节省 Token）
+3. 如果没有已识别的图片描述，则下载图片、视频和文本
+4. 调用 LLM 进行分析
+5. 返回评分和评价
+6. 如果分数超过阈值，自动禁言发送者
 
 ### 管理员命令
 
@@ -164,10 +196,11 @@ retry_times = 3
 ## 注意事项
 
 1. **管理员配置**：首次使用前，请在 `config.toml` 中配置 `admin.admin_qqs` 列表
-2. **临时文件**：插件会在 `/tmp/shit_cache` 目录下创建临时文件，分析完成后自动清理
+2. **临时文件**：插件会在 `/tmp/shit_cache` 目录下创建临时文件，分析完成后自动清理，节省空间
 3. **禁言权限**：机器人需要在群内具有管理员权限才能执行禁言操作
-4. **API 配置**：确保 `review_core.py` 中的 LLM API 配置正确
-5. **配置文件**：不要手动创建 `config.toml` 文件，系统会根据 `config_schema` 自动生成
+4. **LLM 配置**：在 `config.toml` 中配置 `llm.api_url`、`llm.api_key` 等参数
+5. **自定义提示词**：可以为嗜屎模式和厌恶模式配置自定义提示词，留空则使用默认提示词
+6. **配置文件**：不要手动创建 `config.toml` 文件，系统会根据 `config_schema` 自动生成
 
 ## 开发说明
 
@@ -196,6 +229,19 @@ retry_times = 3
 3. 在 `utils.py` 中添加新的工具函数
 
 ### 版本历史
+
+- **v1.4.0** (2025-01-02)
+  - 添加自定义提示词功能，支持为嗜屎模式和厌恶模式配置自定义提示词
+  - 优化缓存清理逻辑，分析完成后立即清理临时文件，节省空间
+
+- **v1.3.0** (2025-01-02)
+  - 优化图片处理逻辑，优先使用已识别的图片描述
+  - 从 `additional_config` 中提取图片描述，节省 Token 消耗
+  - 仅在没有已识别描述时才下载图片
+
+- **v1.2.0** (2025-01-02)
+  - 添加 LLM 配置节，支持自定义 API URL、API Key、模型名称等参数
+  - 改进配置灵活性，支持多种 LLM 服务商
 
 - **v1.1.0** (2025-01-02)
   - 代码重构，严格遵循 MaiBot 开发规范
