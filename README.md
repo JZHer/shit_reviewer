@@ -15,10 +15,9 @@
 
 ```
 plugins/shit_reviewer/
-├── __init__.py      # 插件入口，包含事件匹配器
-├── config.py        # 配置定义与加载
-├── utils.py         # 工具函数（合并转发解析、文件下载）
-└── config.json      # 配置文件（自动生成）
+├── _manifest.json   # 插件清单文件
+├── __init__.py      # 插件入口，包含所有 Command 组件
+└── README.md        # 使用说明文档
 ```
 
 ## 安装
@@ -32,33 +31,59 @@ plugins/shit_reviewer/
 
 ## 配置
 
-插件首次运行时会自动生成 `config.json` 配置文件：
+插件首次运行时会自动生成 `config.toml` 配置文件：
 
-```json
-{
-  "admin_qqs": [],
-  "mute_threshold": 90,
-  "mute_duration": 300,
-  "current_mode": "lover",
-  "temp_dir": "/tmp/shit_cache",
-  "download_timeout": 30,
-  "enable_punishment": true,
-  "retry_times": 3
-}
+```toml
+# 插件基础配置
+[plugin]
+# 是否启用插件
+enabled = false
+# 配置文件版本
+config_version = "1.0.0"
+
+# 管理员权限配置
+[admin]
+# 管理员QQ列表，只有管理员可以切换模式
+admin_qqs = []
+
+# 双重人格模式配置
+[mode]
+# 当前模式：lover（嗜屎模式）或 hater（厌恶模式）
+current_mode = "lover"
+
+# 禁言惩罚配置
+[punishment]
+# 触发禁言的分数阈值（0-100）
+mute_threshold = 90
+# 禁言时长（秒）
+mute_duration = 300
+# 是否启用高分禁言惩罚
+enable_punishment = true
+
+# 下载配置
+[download]
+# 临时文件目录
+temp_dir = "/tmp/shit_cache"
+# 下载超时时间（秒）
+download_timeout = 30
+# 下载失败时的重试次数
+retry_times = 3
 ```
 
 ### 配置项说明
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |--------|------|--------|------|
-| `admin_qqs` | list | [] | 管理员QQ列表，只有管理员可以切换模式 |
-| `mute_threshold` | int | 90 | 触发禁言的分数阈值（0-100） |
-| `mute_duration` | int | 300 | 禁言时长（秒） |
-| `current_mode` | str | "lover" | 当前模式：lover（嗜屎）或 hater（厌恶） |
-| `temp_dir` | str | "/tmp/shit_cache" | 临时文件目录 |
-| `download_timeout` | int | 30 | 下载超时时间（秒） |
-| `enable_punishment` | bool | true | 是否启用高分禁言惩罚 |
-| `retry_times` | int | 3 | 下载失败时的重试次数 |
+| `plugin.enabled` | bool | false | 是否启用插件 |
+| `plugin.config_version` | str | "1.0.0" | 配置文件版本 |
+| `admin.admin_qqs` | list | [] | 管理员QQ列表，只有管理员可以切换模式 |
+| `mode.current_mode` | str | "lover" | 当前模式：lover（嗜屎）或 hater（厌恶） |
+| `punishment.mute_threshold` | int | 90 | 触发禁言的分数阈值（0-100） |
+| `punishment.mute_duration` | int | 300 | 禁言时长（秒） |
+| `punishment.enable_punishment` | bool | true | 是否启用高分禁言惩罚 |
+| `download.temp_dir` | str | "/tmp/shit_cache" | 临时文件目录 |
+| `download.download_timeout` | int | 30 | 下载超时时间（秒） |
+| `download.retry_times` | int | 3 | 下载失败时的重试次数 |
 
 ## 使用方法
 
@@ -133,26 +158,24 @@ plugins/shit_reviewer/
 
 ## 注意事项
 
-1. **管理员配置**：首次使用前，请在 `config.json` 中配置 `admin_qqs` 列表
+1. **管理员配置**：首次使用前，请在 `config.toml` 中配置 `admin.admin_qqs` 列表
 2. **临时文件**：插件会在 `/tmp/shit_cache` 目录下创建临时文件，分析完成后自动清理
 3. **禁言权限**：机器人需要在群内具有管理员权限才能执行禁言操作
 4. **API 配置**：确保 `review_core.py` 中的 LLM API 配置正确
+5. **配置文件**：不要手动创建 `config.toml` 文件，系统会根据 `config_schema` 自动生成
 
 ## 开发说明
 
 ### 代码结构
 
-- `__init__.py`：插件入口，包含所有 Command 组件
-- `config.py`：配置管理类，支持热重载
-- `utils.py`：工具函数，包含消息解析和文件下载
+- `__init__.py`：插件入口，包含所有 Command 组件和工具函数
 
 ### 扩展开发
 
 如需添加新功能，可以：
 
 1. 在 `__init__.py` 中添加新的 Command 组件
-2. 在 `config.py` 中添加新的配置项
-3. 在 `utils.py` 中添加新的工具函数
+2. 在 `config_schema` 中添加新的配置项
 
 ## 许可证
 
