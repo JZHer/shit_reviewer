@@ -16,7 +16,7 @@
 ```
 plugins/shit_reviewer/
 ├── _manifest.json   # 插件清单文件
-├── __init__.py      # 插件入口，包含所有 Command 组件
+├── plugin.py        # 插件入口，包含所有 Command 组件
 └── README.md        # 使用说明文档
 ```
 

@@ -725,7 +725,3 @@ class ShitReviewerPlugin(BasePlugin):
             (ShitHaterCommand.get_command_info(), ShitHaterCommand),
             (ReloadShitConfigCommand.get_command_info(), ReloadShitConfigCommand),
         ]
-
-
-# 导出插件类
-__all__ = ["ShitReviewerPlugin"]
