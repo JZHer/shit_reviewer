@@ -23,7 +23,7 @@ plugins/shit_reviewer/
 ## 安装
 
 1. 将插件目录复制到 MaiBot 的 `plugins/` 目录下
-2. 确保 `review_core.py` 在项目根目录
+2. 确保 `review_core.py` 在 MaiBot 项目的根目录（与 `src/` 同级）
 3. 安装依赖：
    ```bash
    pip install aiohttp
@@ -34,6 +34,9 @@ plugins/shit_reviewer/
 插件首次运行时会自动生成 `config.toml` 配置文件：
 
 ```toml
+# shit_reviewer - 自动生成的配置文件
+# 鉴屎评价插件，支持合并转发消息分析、双重人格模式和高分禁言惩罚
+
 # 插件基础配置
 [plugin]
 # 是否启用插件
@@ -152,7 +155,7 @@ retry_times = 3
 ## 依赖项
 
 - `aiohttp`：异步 HTTP 请求库
-- `review_core.py`：核心分析逻辑（需在项目根目录）
+- `review_core.py`：核心分析逻辑（需在 MaiBot 项目根目录，与 `src/` 同级）
 - MaiBot 插件系统
 - NapCat (OneBot 11) Adapter
 
@@ -168,13 +171,13 @@ retry_times = 3
 
 ### 代码结构
 
-- `__init__.py`：插件入口，包含所有 Command 组件和工具函数
+- `plugin.py`：插件入口，包含所有 Command 组件和工具函数
 
 ### 扩展开发
 
 如需添加新功能，可以：
 
-1. 在 `__init__.py` 中添加新的 Command 组件
+1. 在 `plugin.py` 中添加新的 Command 组件
 2. 在 `config_schema` 中添加新的配置项
 
 ## 许可证

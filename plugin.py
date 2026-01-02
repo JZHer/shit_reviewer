@@ -468,7 +468,7 @@ class ShitLoverCommand(BaseCommand):
             # 注意：这里需要通过 config_api 保存配置
             from src.plugin_system.apis import config_api
             await config_api.set_config_value(
-                plugin_name="shit_reviewer",
+                plugin_name="shit_review_plugin",
                 key="current_mode",
                 value="lover"
             )
@@ -536,7 +536,7 @@ class ShitHaterCommand(BaseCommand):
             # 注意：这里需要通过 config_api 保存配置
             from src.plugin_system.apis import config_api
             await config_api.set_config_value(
-                plugin_name="shit_reviewer",
+                plugin_name="shit_review_plugin",
                 key="current_mode",
                 value="hater"
             )
@@ -602,7 +602,7 @@ class ReloadShitConfigCommand(BaseCommand):
 
             # 重载配置
             from src.plugin_system.apis import config_api
-            await config_api.reload_plugin_config("shit_reviewer")
+            await config_api.reload_plugin_config("shit_review_plugin")
 
             await self.send_text("配置已重载。")
             return True, "配置重载成功", True
@@ -637,7 +637,7 @@ class ShitReviewerPlugin(BasePlugin):
     """鉴屎评价插件 - 对合并转发消息进行多模态分析、打分和评价"""
 
     # 插件基本信息
-    plugin_name = "shit_reviewer"
+    plugin_name = "shit_review_plugin"
     enable_plugin = True
     dependencies = []
     python_dependencies = ["aiohttp"]
